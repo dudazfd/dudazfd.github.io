@@ -290,7 +290,7 @@ function showFormStatus(key) {
 
 /* =========================================================
    Fundo: matriz de LEDs, como o painel de um rack.
-   Os LEDs acendem por onde o cursor passa e piscam sozinhos.
+   Os LEDs acendem só por onde o cursor passa.
    ========================================================= */
 {
   const canvas = $("#leds");
@@ -356,15 +356,9 @@ function showFormStatus(key) {
     }
     return active;
   }
-  let blipT = 0;
-  const loop = (now) => {
-    if (!reduceMotion && now - blipT > 140) {
-      blipT = now;
-      const n = Math.random() < 0.5 ? 1 : 2;
-      for (let k = 0; k < n; k++) light(Math.floor(Math.random() * cols), Math.floor(Math.random() * rows), 0.5 + Math.random() * 0.4, Math.random() < 0.12 ? 2 : Math.random() < 0.5 ? 0 : 1);
-    }
-    render();
-    running = !document.hidden;
+  const loop = () => {
+    const active = render();
+    running = active && !document.hidden;
     if (running) requestAnimationFrame(loop);
   };
   const start = () => { if (!running && !reduceMotion) { running = true; requestAnimationFrame(loop); } };
@@ -417,10 +411,9 @@ function showFormStatus(key) {
           const y = c.y - i * LINE;
           if (y < -20 || y > h + 20) return;
           const head = i === 0;
-          ctx.fillStyle = head ? "rgba(196,181,253,0.5)" : `rgba(139,92,246,${it.a})`;
+          ctx.fillStyle = head ? "rgba(196,181,253,0.32)" : `rgba(139,92,246,${it.a})`;
           ctx.fillText(it.t, c.x, y);
         });
-        if (Math.random() < 0.004) c.items[(Math.random() * c.items.length) | 0].t = pick();
       }
     };
     let last = performance.now();
@@ -573,7 +566,7 @@ if (hasGSAP && !reduceMotion) {
 
   // Rolagem suave
   if (window.Lenis) {
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    const lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -620,7 +613,7 @@ if (hasGSAP && !reduceMotion) {
   }, 2400);
 
   // Bit afunda um pouco ao rolar
-  gsap.to(".mega", { yPercent: 40, opacity: 0.15, scale: 0.92, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  gsap.to(".mega", { yPercent: 30, opacity: 0.2, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
   gsap.to(".hero__stage", { y: 60, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
   // Faixas: aceleram com a rolagem
@@ -651,7 +644,7 @@ if (hasGSAP && !reduceMotion) {
       x: () => -dist(),
       ease: "none",
       scrollTrigger: {
-        trigger: "#hscroll", pin: true, scrub: 1, start: "top top", end: () => `+=${dist()}`, invalidateOnRefresh: true,
+        trigger: "#hscroll", pin: true, anticipatePin: 1, scrub: true, start: "top top", end: () => `+=${dist()}`, invalidateOnRefresh: true,
         onUpdate: (self) => gsap.set("#hbar", { scaleX: self.progress }),
       },
     });

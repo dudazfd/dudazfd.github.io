@@ -99,7 +99,7 @@ window.I18N = {
 
   msg: {
     pt: {
-      title: "Duda Santos | Dev & Infra",
+      title: "Duda Santos | Desenvolvedora Full Stack",
       rot: ["APIs em Java", "interfaces web", "apps em Flutter", "pipelines de dados", "assistentes com IA"],
       bit: [
         "Oi! Eu sou o Bit, o robô da Duda.",
@@ -137,7 +137,7 @@ window.I18N = {
       menuClose: "Fechar menu",
     },
     en: {
-      title: "Duda Santos | Dev & Infra",
+      title: "Duda Santos | Full Stack Developer",
       rot: ["Java APIs", "web interfaces", "Flutter apps", "data pipelines", "AI assistants"],
       bit: [
         "Hi! I’m Bit, Duda’s robot.",

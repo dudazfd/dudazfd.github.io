@@ -718,3 +718,21 @@ a.sticker[href]:hover .sticker__verify, a.sticker[href]:focus-visible .sticker__
   .hero__stage .stage__bit { right: -16%; bottom: 8%; width: 34%; }
   .hero__stage .scribble { left: -14%; top: 22%; }
 }
+
+/* =========================================================
+   Ajustes: a ilustração não cobre o título e a rolagem fica leve
+   ========================================================= */
+@media (min-width: 861px) {
+  .mega { top: 33%; }
+  /* altura da Duda limitada ao espaço abaixo do título (arte 360x420) */
+  .hero__stage { width: min(38vw, 460px, calc((max(100svh, 720px) * .67 - 4.6vw - 28px) / 1.17)); }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .hero__stage { width: min(40vw, 420px, calc((max(100svh, 720px) * .67 - 4.6vw - 28px) / 1.17)); }
+}
+.mega, .hero__stage { will-change: transform; }
+.mega .char { filter: none; }
+.mega { filter: drop-shadow(0 10px 30px rgba(139,92,246,.22)); }
+@media (min-width: 861px) and (max-width: 1180px) {
+  .hero__stage .stage__bit { bottom: 50%; right: -38%; }
+}
