@@ -59,7 +59,16 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   $$(".me-slot").forEach((slot) => {
     const svg = tpl.content.firstElementChild.cloneNode(true);
     svg.classList.add(`me--${slot.dataset.me}`);
-    if (slot.dataset.me === "nav") svg.setAttribute("viewBox", "88 70 184 184"); // só o rosto
+    // ids únicos por cópia, para o recorte dos olhos funcionar em todas
+    const sfx = "-" + slot.dataset.me;
+    svg.querySelectorAll("[id]").forEach((el) => { el.id += sfx; });
+    svg.querySelectorAll("[clip-path], [fill^='url(']").forEach((el) => {
+      ["clip-path", "fill"].forEach((a) => {
+        const v = el.getAttribute(a);
+        if (v && v.startsWith("url(#")) el.setAttribute(a, v.replace(/\)$/, sfx + ")"));
+      });
+    });
+    if (slot.dataset.me === "nav") svg.setAttribute("viewBox", "300 40 380 380"); // só o rosto
     slot.replaceWith(svg);
   });
   document.documentElement.classList.add("has-me");
@@ -440,40 +449,30 @@ function typeBubble(text) {
   gsap.to(obj, { n: text.length, duration: text.length * 0.025, ease: "none", onUpdate: () => (el.textContent = text.slice(0, Math.round(obj.n))) });
 }
 
-/* Duda: piscar, olhos seguindo o mouse, aceno */
+/* Duda: piscar e acenar */
 let dudaIndex = -1;
+const HAND_ORIGIN = "133 678"; // pulso, no desenho de 900x1090
 function waveMe(me, times = 3) {
   if (!me || !hasGSAP || reduceMotion) return;
   const hand = me.querySelector(".me__hand");
   gsap.killTweensOf(hand);
   gsap.timeline()
-    .to(hand, { rotation: 16, svgOrigin: "306 344", duration: 0.18, ease: "sine.inOut" })
-    .to(hand, { rotation: -12, svgOrigin: "306 344", duration: 0.18, ease: "sine.inOut", yoyo: true, repeat: times * 2 - 1 })
-    .to(hand, { rotation: 0, svgOrigin: "306 344", duration: 0.35, ease: "power2.out" });
+    .to(hand, { rotation: -10, svgOrigin: HAND_ORIGIN, duration: 0.18, ease: "sine.inOut" })
+    .to(hand, { rotation: 8, svgOrigin: HAND_ORIGIN, duration: 0.18, ease: "sine.inOut", yoyo: true, repeat: times * 2 - 1 })
+    .to(hand, { rotation: 0, svgOrigin: HAND_ORIGIN, duration: 0.35, ease: "power2.out" });
+}
+function blinkMe(me, lids = me.querySelectorAll(".me__lid")) {
+  gsap.timeline()
+    .set(lids, { opacity: 1, scaleY: 0, transformOrigin: "50% 0%" })
+    .to(lids, { scaleY: 1, duration: 0.07, ease: "power1.in" })
+    .to(lids, { scaleY: 0, duration: 0.09, ease: "power1.out" })
+    .set(lids, { opacity: 0 });
 }
 function animateMe(me) {
-  const eyes = me.querySelector(".me__eyes");
-  const eyeEls = me.querySelectorAll(".me__eye");
-  gsap.to(me.querySelector(".me__head"), { rotation: 2.5, svgOrigin: "180 262", duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-  gsap.to(me.querySelectorAll(".me__lock-l, .me__lock-r"), { skewX: 1.5, transformOrigin: "50% 0%", duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-  const blink = () => {
-    gsap.to(eyeEls, { scaleY: 0.1, duration: 0.07, yoyo: true, repeat: 1, ease: "power1.in" });
-    gsap.delayedCall(2.5 + Math.random() * 3, blink);
-  };
+  const blink = () => { blinkMe(me); gsap.delayedCall(2.5 + Math.random() * 3, blink); };
   gsap.delayedCall(2.2, blink);
   const loop = () => { waveMe(me, 2); gsap.delayedCall(5 + Math.random() * 3, loop); };
   gsap.delayedCall(1.4, loop);
-  if (finePointer) {
-    const xTo = gsap.quickTo(eyes, "x", { duration: 0.45, ease: "power3.out" });
-    const yTo = gsap.quickTo(eyes, "y", { duration: 0.45, ease: "power3.out" });
-    window.addEventListener("pointermove", (e) => {
-      const r = me.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.42);
-      const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 400);
-      xTo((dx / d) * 4.5 * k);
-      yTo((dy / d) * 3.5 * k);
-    }, { passive: true });
-  }
 }
 $("#meBtn").addEventListener("click", () => {
   const lines = m("duda");
@@ -482,7 +481,8 @@ $("#meBtn").addEventListener("click", () => {
   const me = $(".me--hero");
   waveMe(me, 3);
   if (hasGSAP && !reduceMotion) {
-    gsap.fromTo(me.querySelectorAll(".me__eye")[1], { scaleY: 1 }, { scaleY: 0.1, duration: 0.12, yoyo: true, repeat: 1, repeatDelay: 0.25 });
+    blinkMe(me, me.querySelectorAll(".me__lid")[1]); // piscadinha
+
     gsap.fromTo(me, { y: 0 }, { y: -10, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" });
   }
   cheer($(".bot--hero"));
