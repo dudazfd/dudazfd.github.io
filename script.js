@@ -11,8 +11,8 @@ const CONFIG = {
   // Troque também o action do <form> no index.html pelo mesmo endereço.
   FORMSPREE_ENDPOINT: "https://formspree.io/f/SEU_ID_AQUI",
 
-  // Currículo em PDF (coloque o arquivo em assets/)
-  cv: "assets/curriculo-maria-eduarda.pdf",
+  // Currículo em PDF (fica na raiz do repositório)
+  cv: "curriculo-maria-eduarda.pdf",
 
   // Código dos projetos principais
   projects: {
