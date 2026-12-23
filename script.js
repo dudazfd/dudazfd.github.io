@@ -35,14 +35,6 @@ const CONFIG = {
     retropixel: "https://github.com/dudazfd/REPO_RETROPIXEL",
     vidafacil: "https://github.com/dudazfd/REPO_VIDA_FACIL",
   },
-  // Verificação das credenciais (Credly, LinkedIn ou página do emissor)
-  certs: {
-    vsp: "https://www.credly.com/badges/SEU_BADGE_VSP", // Veeam Sales Professional (VSP · 2026)
-    vmts: "https://www.credly.com/badges/SEU_BADGE_VMTS", // Veeam Technical Specialist (VMTS)
-    fundamentals: "https://www.credly.com/badges/SEU_BADGE_FUNDAMENTALS",
-    saas: "https://www.credly.com/badges/SEU_BADGE_SAAS",
-    python: "SEU_LINK_CERTIFICADO_PYTHON",
-  },
 };
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -156,12 +148,6 @@ $$("[data-demo]").forEach((el) => {
 $$("[data-more]").forEach((el) => {
   const url = pick(el, CONFIG.more[el.dataset.more]);
   if (url) el.href = url; else el.remove();
-});
-$$("[data-cert]").forEach((el) => {
-  const url = pick(el, CONFIG.certs[el.dataset.cert]);
-  if (url) { el.href = url; return; }
-  el.removeAttribute("href"); el.removeAttribute("target");
-  el.classList.add("is-unlinked");
 });
 $$("[data-cv]").forEach((el) => (el.href = CONFIG.cv));
 $("#emailValue").textContent = CONFIG.email;
@@ -674,12 +660,11 @@ if (hasGSAP && !reduceMotion) {
     },
   });
 
-  // Adesivos caem e grudam
-  gsap.from(".sticker", {
-    y: -140, opacity: 0, rotation: () => gsap.utils.random(-40, 40), scale: 1.3,
-    duration: 1.1, ease: "elastic.out(1, 0.65)", stagger: 0.1, clearProps: "transform",
-    scrollTrigger: { trigger: "#stickers", start: "top 82%" },
-  });
+  // Badges entram em sequência
+  $$(".cgroup").forEach((g) => gsap.from(g.querySelectorAll(".badge"), {
+    y: 30, opacity: 0, duration: 0.8, ease: "expo.out", stagger: 0.06,
+    scrollTrigger: { trigger: g, start: "top 85%" },
+  }));
 
   // Contato: Bit aparece pela borda
   gsap.from(".contact__card", { y: 80, scale: 0.96, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".contact", start: "top 80%" } });

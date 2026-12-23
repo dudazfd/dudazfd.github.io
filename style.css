@@ -736,3 +736,24 @@ a.sticker[href]:hover .sticker__verify, a.sticker[href]:focus-visible .sticker__
 @media (min-width: 861px) and (max-width: 1180px) {
   .hero__stage .stage__bit { bottom: 50%; right: -38%; }
 }
+
+/* Certificações: badges reais, agrupadas por trilha */
+.certs { display: grid; gap: 2.6rem; }
+.cgroup { display: grid; grid-template-columns: minmax(12rem, 16rem) 1fr; gap: 1rem 2.4rem; align-items: start; padding-top: 1.6rem; border-top: 1px solid rgba(196,181,253,.14); }
+.cgroup__head h3 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 .4rem; }
+.cgroup__head p { margin: 0; font-size: .92rem; color: var(--ink-2); line-height: 1.5; }
+.badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; }
+.badge img { display: block; height: 96px; width: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.35)); }
+.cgroup--ai .badge img { height: 112px; }
+.badge a { display: grid; justify-items: center; gap: .45rem; color: var(--lilac); text-decoration: none; border-radius: 12px; outline-offset: 6px; }
+.badge a img { transition: transform .25s ease; }
+.badge a:hover img, .badge a:focus-visible img { transform: translateY(-4px) rotate(-1.5deg); }
+.badge__link { font-size: .8rem; font-weight: 500; }
+.badge a:hover .badge__link { text-decoration: underline; text-underline-offset: 3px; }
+.certs__also { margin: 0; font-size: .92rem; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .cgroup { grid-template-columns: 1fr; }
+  .badge img { height: 78px; }
+  .cgroup--ai .badge img { height: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { .badge a img { transition: none; } }
